@@ -4,40 +4,45 @@ import 'package:uas_mobile_dev/models/makanan_model.dart';
 import 'package:uas_mobile_dev/models/transaksi_model.dart';
 
 class MakananController extends GetxController {
-  // Persentase PPN 11%
-  final double tarifPpn = 0.11;
+  // Persentase PPN 5% sesuai ketentuan soal
+  final double tarifPpn = 0.05;
 
-  // Data dummy lokal (aman saat offline)
+  // Data dummy lokal (5 item sesuai lampiran soal)
   final List<MakananModel> daftarMakanan = [
     MakananModel(
       id: "MKN-01",
       namaMakanan: "Nasi Goreng Spesial",
       harga: 25000,
       deskripsi: "Nasi goreng bumbu rempah dengan telur mata sapi, ayam suwir, dan kerupuk.",
+      gambar: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400",
     ),
     MakananModel(
       id: "MKN-02",
       namaMakanan: "Ayam Bakar Madu",
       harga: 30000,
       deskripsi: "Ayam bakar olesan madu murni lengkap dengan sambal terasi dan lalapan.",
+      gambar: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=400",
     ),
     MakananModel(
       id: "MKN-03",
-      namaMakanan: "Sate Ayam  Madura",
+      namaMakanan: "Sate Ayam Madura",
       harga: 28000,
       deskripsi: "10 tusuk sate ayam daging pilihan dengan siraman bumbu kacang kental.",
+      gambar: "https://images.unsplash.com/photo-1529563021893-cc83c992d75d?w=400",
     ),
     MakananModel(
       id: "MKN-04",
       namaMakanan: "Mie Ayam Bakso",
       harga: 20000,
       deskripsi: "Mie kenyal dengan topping ayam kecap, sawi hijau, dan 2 butir bakso sapi.",
+      gambar: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400",
     ),
     MakananModel(
-      id: "MKN-04",
+      id: "MKN-05",
       namaMakanan: "Es Teh Manis Jumbo",
       harga: 8000,
       deskripsi: "Minuman teh melati segar dengan gula asli dan es batu kristal.",
+      gambar: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400",
     ),
   ];
 
@@ -97,27 +102,56 @@ class MakananController extends GetxController {
       return;
     }
 
+    final int sub = subtotal;
+    final int ppn = nominalPpn;
+    final int total = totalBayar;
+    final int qty = jumlahMakanan.value;
+    final String nama = txtNamaPemesan.text.trim();
+    final String tgl = txtTanggal.text.trim();
+
     final transaksiBaru = TransaksiModel(
       kodeBooking: "BK-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}",
-      namaPemesan: txtNamaPemesan.text.trim(),
+      namaPemesan: nama,
       namaMakanan: makanan.namaMakanan,
-      jumlahMakanan: jumlahMakanan.value,
-      subtotal: subtotal,
-      ppn: nominalPpn,
-      totalBayar: totalBayar,
-      tanggalPembelian: txtTanggal.text.trim(),
+      jumlahMakanan: qty,
+      subtotal: sub,
+      ppn: ppn,
+      totalBayar: total,
+      tanggalPembelian: tgl,
     );
 
     riwayatTransaksi.insert(0, transaksiBaru);
 
-    Get.back(); // Tutup halaman detail
-    Get.snackbar(
-      "Pemesanan Berhasil!",
-      "Kode Booking: ${transaksiBaru.kodeBooking} (${formatRupiah(transaksiBaru.totalBayar)})",
-      backgroundColor: Colors.green,
-      colorText: Colors.white,
-      snackPosition: SnackPosition.BOTTOM,
-      duration: const Duration(seconds: 3),
+    Get.dialog(
+      AlertDialog(
+        title: const Text("Rincian Pembayaran"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text("Pemesan: $nama"),
+            Text("Menu: ${makanan.namaMakanan} (${qty}x)"),
+            const Divider(),
+            Text("Subtotal: ${formatRupiah(sub)}"),
+            Text("PPN (5%): ${formatRupiah(ppn)}"),
+            const SizedBox(height: 6),
+            Text(
+              "Total Bayar: ${formatRupiah(total)}",
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Get.back(); // Tutup dialog
+              Get.back(); // Kembali ke katalog
+            },
+            child: const Text("Selesai"),
+          ),
+        ],
+      ),
+      barrierDismissible: false,
     );
   }
 
@@ -128,4 +162,3 @@ class MakananController extends GetxController {
     super.onClose();
   }
 }
-

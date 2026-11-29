@@ -6,7 +6,7 @@ import 'package:uas_mobile_dev/routers.dart';
 class HomePage extends StatelessWidget {
   HomePage({super.key});
 
-  final MakananController controller = Get.find<MakananController>();
+  final MakananController controller = Get.put(MakananController());
 
   @override
   Widget build(BuildContext context) {
@@ -26,9 +26,24 @@ class HomePage extends StatelessWidget {
               Get.toNamed(Routes.detailMakanan, arguments: makanan);
             },
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(12),
               child: Row(
                 children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.network(
+                      makanan.gambar,
+                      width: 72,
+                      height: 72,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 72,
+                        height: 72,
+                        color: Colors.orange.withValues(alpha: 0.15),
+                        child: const Icon(Icons.fastfood, color: Colors.orange, size: 32),
+                      ),
+                    ),
+                  ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -41,21 +56,18 @@ class HomePage extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           makanan.deskripsi,
-                          style: const TextStyle(fontSize: 14, color: Colors.grey),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 13, color: Colors.grey),
                         ),
                         const SizedBox(height: 6),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              "${controller.formatRupiah(makanan.harga)} / makanan",
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.green,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ],
+                        Text(
+                          controller.formatRupiah(makanan.harga),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.green,
+                            fontSize: 14,
+                          ),
                         ),
                       ],
                     ),
